@@ -14,7 +14,16 @@ export class PostsService {
       },
     });
     if (post) {
-      throw new HttpException('Post with this title already exists', 400);
+      throw new HttpException('Post with this title already exists', 404);
+    }
+
+    if (createPostDto.authorId) {
+      const author = await this.prisma.user.findUnique({
+        where: { id: createPostDto.authorId },
+      });
+      if (!author) {
+        throw new HttpException('Author not found', 404);
+      }
     }
 
     return this.prisma.post.create({
